@@ -9,6 +9,7 @@ Sumber data (semua dihasilkan oleh pipeline_bi_maven_roasters.ipynb):
 Jalankan lokal:  streamlit run streamlit_app.py
 """
 import math
+import sqlite3
 from pathlib import Path
 
 import numpy as np
