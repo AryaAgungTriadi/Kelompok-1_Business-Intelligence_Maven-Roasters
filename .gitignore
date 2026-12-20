@@ -1,7 +1,23 @@
+# Python
 __pycache__/
 *.pyc
 .venv/
 venv/
 .ipynb_checkpoints/
+
+# Sistem operasi / editor
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
+
+# ZIP hasil pipeline (isinya sama dengan folder output/, jadi tidak perlu di-commit)
+*.zip
+
+# CSV penjualan lengkap (~20 MB, bisa dibuat ulang dari output/maven_dw.db).
+# Hapus baris ini kalau ingin file tersebut ikut di-commit.
+output/csv/penjualan_lengkap.csv
+
+# Rahasia: jangan pernah di-commit
+.streamlit/secrets.toml
+.env

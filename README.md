@@ -1,33 +1,61 @@
-# Pipeline Business Intelligence: Analisis Penjualan dan Operasional Maven Roasters
+# Maven Roasters BI
 
-Tugas Akhir Mata Kuliah **Business Intelligence**
-Program Studi Informatika, Fakultas Teknik, Universitas Sultan Ageng Tirtayasa (2026)
-Dosen Pengampu: Royan Habibie Sukarna, S.Kom., M.Kom.
+Tugas Akhir Business Intelligence, Program Studi Informatika, Universitas Sultan Ageng Tirtayasa.
+Analisis penjualan dan operasional jaringan kedai kopi Maven Roasters (3 cabang di New York, Januari-Juni 2023)
+dengan pipeline ETL, star schema, K-Means, forecasting SARIMA, dan dashboard Streamlit.
 
-## Anggota Kelompok 1
-- Arya Agung Triadi (3337230006)
-- Ananta Pramudya Alfarits (3337230035)
+## Tiga pertanyaan bisnis
+1. Bagaimana tren pendapatan bulanan di tiga cabang, dan kapan jam serta hari sibuk memuncak?
+2. Kategori dan produk apa yang menyumbang pendapatan terbesar, dan bagaimana pengelompokan SKU untuk produk unggulan dan bundling?
+3. Berapa proyeksi transaksi dan pendapatan bulan berikutnya sebagai dasar jadwal barista dan pengadaan bahan baku?
 
-## Dataset
-- **Nama:** Coffee Shop Sales (Maven Roasters)
-- **Ukuran:** 149.116 baris, 11 kolom (periode 1 Januari - 30 Juni 2023)
-- **Sumber:** https://www.kaggle.com/datasets/ahmedabbas757/coffee-sales (data asal Maven Analytics)
-- **Tanggal Ambil:** 9 Desember 2026
-- **Lisensi:** GNU Lesser General Public License v3.0 (LGPL-3.0)
+Dashboard (`streamlit_app.py`) punya satu tab untuk tiap pertanyaan, ditambah tab kualitas data.
 
-## Struktur Repositori
-- `Coffee Shop Sales.xlsx` : Dataset mentah (sheet `Transactions`)
-- `run_pipeline.py` : Skrip ETL end-to-end (Extract, Staging, Transform, Load ke SQLite)
-- `requirements.txt` : Daftar pustaka Python yang diperlukan
-- `output/` : Hasil ekspor CSV tiap tabel skema bintang dan `audit_log.csv`
-- `maven_roasters_dw.db` : File basis data SQLite hasil proses Load
-- `analytics/` : Skrip analisis deskriptif, K-Means clustering, dan forecasting
-- `docs/` : Dokumen proposal dan laporan final
+## Struktur repo
+```
+maven-roasters-bi/
+├── streamlit_app.py                    # dashboard
+├── pipeline_bi_maven_roasters.ipynb    # pipeline ETL + analisis (sudah berisi output hasil run)
+├── data/raw/Coffee_Shop_Sales.xlsx     # data mentah (149.116 baris, 11 kolom)
+├── output/                             # dibuat otomatis oleh notebook
+│   ├── maven_dw.db                     #   data warehouse SQLite (star schema)
+│   ├── csv/                            #   hasil analisis: klaster, forecast, log, ringkasan model
+│   └── grafik/                         #   grafik PNG dari notebook
+├── requirements.txt                    # dependensi dashboard
+├── requirements-notebook.txt           # dependensi notebook
+└── .streamlit/config.toml
+```
 
-## Cara Menjalankan Pipeline dari Awal
-Pastikan Python sudah terpasang, lalu jalankan perintah berikut di terminal dari dalam folder proyek:
+## Cara menjalankan
+```bash
+# 1. buat environment dan pasang dependensi
+python -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
+pip install -r requirements-notebook.txt
 
-1. Buat dan aktifkan virtual environment (opsional, disarankan):
-   ```powershell
-   python -m venv .venv
-   .venv\Scripts\activate
+# 2. (opsional) jalankan ulang pipeline: buka notebook lalu Run All.
+#    Notebook membaca data/raw/..., membangun output/, dan membuat ZIP hasil di root repo.
+jupyter lab pipeline_bi_maven_roasters.ipynb
+
+# 3. jalankan dashboard
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+Folder `output/` sudah ikut di repo, jadi langkah 2 hanya perlu dilakukan kalau data atau parameter berubah.
+Jalankan notebook dan Streamlit dari root repo supaya path relatif (`data/raw/...`, `output/...`) benar.
+
+## Alur data
+`Excel -> Extract -> Staging -> Transform & Cleansing -> Feature Engineering -> Star Schema (SQLite) -> KPI / K-Means / SARIMA -> output/ -> dashboard`
+
+Dashboard hanya membaca `output/`; tidak ada perhitungan ulang model di dalamnya.
+
+## Sumber data
+Coffee Shop Sales, Maven Analytics / Kaggle (https://www.kaggle.com/datasets/ahmedabbas757/coffee-sales),
+lisensi LGPL-3.0. Data hanya berisi level struk kasir tanpa data pribadi.
+
+## Catatan Git
+- File `output/maven_dw.db` (sekitar 29 MB) di-commit supaya dashboard bisa langsung jalan di Streamlit Cloud.
+  Karena berupa file biner, setiap kali pipeline dijalankan ulang dan di-commit, riwayat repo bertambah sebesar ukuran file.
+  Commit ulang `output/` hanya kalau hasil memang berubah.
+- GitHub menolak file di atas 100 MB dan memberi peringatan di atas 50 MB.
+- `output/csv/penjualan_lengkap.csv` dan `*.zip` di-ignore (lihat `.gitignore`) karena bisa dibuat ulang.

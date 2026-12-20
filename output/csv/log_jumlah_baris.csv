@@ -1,0 +1,9 @@
+tahap,jumlah_baris,baris_dibuang_dari_tahap_sebelumnya
+1. Raw (extract),149116,0
+2. Staging (stg_sales),149116,0
+3a. Setelah hapus null,149116,0
+3b. Setelah hapus duplikat,149116,0
+3c. Setelah validasi qty & harga,149116,0
+3d. Setelah standarisasi,149116,0
+3e. Setelah validasi jam operasional,149116,0
+4. Load (fact_sales),149116,0

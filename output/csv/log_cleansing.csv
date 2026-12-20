@@ -1,0 +1,15 @@
+pemeriksaan,jumlah,tindakan
+Baris dengan null/teks kosong di kolom wajib,0,dibuang
+transaction_id duplikat,0,dibuang
+qty atau harga <= batas minimum / bukan angka,0,dibuang
+teks dengan spasi berlebih (tepi/ganda),1952,dirapikan
+tanggal/jam tidak terbaca,0,dibuang
+product_id dengan lebih dari satu nilai product_category,0,tidak ada konflik
+product_id dengan lebih dari satu nilai product_type,0,tidak ada konflik
+product_id dengan lebih dari satu nilai product_detail,0,tidak ada konflik
+store_id dengan lebih dari satu nilai store_location,0,tidak ada konflik
+product_id dengan lebih dari satu harga satuan,15,"dicatat (perubahan harga, dipertahankan)"
+transaksi di luar jam 06.00-20.59,0,dibuang
+transaction_qty >= 4,36,"ditandai (qty_outlier), dipertahankan"
+nomor transaction_id yang hilang di antara id terkecil dan terbesar,340,dicatat (sudah demikian di sumber)
+baris yang mengulang produk+harga sama dalam satu struk,406,dipertahankan (grain lini item)
