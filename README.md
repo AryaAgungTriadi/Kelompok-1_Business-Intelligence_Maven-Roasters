@@ -4,12 +4,14 @@ Tugas Akhir Business Intelligence, Program Studi Informatika, Universitas Sultan
 Analisis penjualan dan operasional jaringan kedai kopi Maven Roasters (3 cabang di New York, Januari-Juni 2023)
 dengan pipeline ETL, star schema, K-Means, forecasting SARIMA, dan dashboard Streamlit.
 
-## Tiga pertanyaan bisnis
+## Pertanyaan bisnis
 1. Bagaimana tren pendapatan bulanan di tiga cabang, dan kapan jam serta hari sibuk memuncak?
 2. Kategori dan produk apa yang menyumbang pendapatan terbesar, dan bagaimana pengelompokan SKU untuk produk unggulan dan bundling?
 3. Berapa proyeksi transaksi dan pendapatan bulan berikutnya sebagai dasar jadwal barista dan pengadaan bahan baku?
 
-Dashboard (`streamlit_app.py`) punya satu tab untuk tiap pertanyaan, ditambah tab kualitas data.
+Dashboard memiliki tab untuk menjawab tiap pertanyaan tersebut, ditambah tab kualitas data.
+
+Buka dashboard: [Maven Roasters Business Intelligence Dashboard](https://kelompok-1business-intelligence-dashboard.streamlit.app/)
 
 ## Struktur repo
 ```
@@ -26,23 +28,52 @@ maven-roasters-bi/
 └── .streamlit/config.toml
 ```
 
-## Cara menjalankan
+## Tutorial menjalankan pipeline dari awal
+
+Ikuti langkah berikut dari root folder repo (`maven-roasters-bi`). Pastikan file data mentah tersedia di `data/raw/Coffee_Shop_Sales.xlsx`.
+
+### 1. Siapkan environment dan dependensi
+
+Di Windows PowerShell:
 ```bash
-# 1. buat environment dan pasang dependensi
-python -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements-notebook.txt
+```
 
-# 2. (opsional) jalankan ulang pipeline: buka notebook lalu Run All.
-#    Notebook membaca data/raw/..., membangun output/, dan membuat ZIP hasil di root repo.
+Jika PowerShell menolak aktivasi environment, jalankan perintah berikut di terminal tersebut, lalu aktifkan kembali:
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
+.\.venv\Scripts\Activate.ps1
+```
+
+### 2. Jalankan pipeline ETL dan analisis
+
+```bash
 jupyter lab pipeline_bi_maven_roasters.ipynb
+```
 
-# 3. jalankan dashboard
+Di JupyterLab, pilih **Kernel > Restart Kernel and Run All Cells** untuk menjalankan pipeline dari awal sampai akhir. Tunggu hingga semua cell selesai tanpa error. Notebook membaca data dari `data/raw/`, membangun data warehouse dan hasil analisis di `output/` (termasuk `output/maven_dw.db`, CSV, dan grafik), serta membuat ZIP hasil di root repo.
+
+### 3. Jalankan dashboard lokal (opsional)
+
+Buka terminal baru dari root repo, aktifkan environment yang sama, lalu jalankan:
+```powershell
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
-Folder `output/` sudah ikut di repo, jadi langkah 2 hanya perlu dilakukan kalau data atau parameter berubah.
-Jalankan notebook dan Streamlit dari root repo supaya path relatif (`data/raw/...`, `output/...`) benar.
+
+Dashboard lokal akan terbuka di alamat yang ditampilkan Streamlit, biasanya `http://localhost:8501`. Dashboard membaca hasil pipeline dari folder `output/`.
+
+Folder `output/` sudah tersedia di repo, jadi pipeline perlu dijalankan ulang hanya jika ingin membangun ulang hasil dari data atau parameter. Untuk membuka dashboard tanpa menjalankan pipeline atau memasang dependensi, gunakan [dashboard online](https://kelompok-1business-intelligence-dashboard.streamlit.app/). Jalankan notebook dan Streamlit dari root repo agar path relatif (`data/raw/...`, `output/...`) benar.
+
+### macOS/Linux
+
+Perintah aktivasi environment pada macOS/Linux adalah:
+```bash
+source .venv/bin/activate
+```
 
 ## Alur data
 `Excel -> Extract -> Staging -> Transform & Cleansing -> Feature Engineering -> Star Schema (SQLite) -> KPI / K-Means / SARIMA -> output/ -> dashboard`
